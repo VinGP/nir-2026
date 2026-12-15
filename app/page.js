@@ -101,7 +101,8 @@ export default function Page() {
     <main>
       {!session && <section className="panel">
         <h2>Перед началом</h2>
-        <p>Вам предстоит выполнить два учебных задания. Для студенческого исследования мы сохраним ответы анкеты, тип устройства, длительность, число ошибок и итог каждой попытки. Участие добровольное.</p>
+        <p>Заполните короткую анкету. Затем вы один раз запишетесь на приём и один раз подадите электронную заявку. Для обеих форм понадобятся только учебные данные из задания.</p>
+        <p className="hint">Для исследования мы сохраним ответы анкеты, тип устройства, время, число ошибок и итог каждой попытки. Участие добровольное.</p>
         <form onSubmit={join}>
           <fieldset disabled={!ready || busy}>
           <div className="grid">
@@ -117,8 +118,8 @@ export default function Page() {
       </section>}
       {session && session.position < 2 && <section className={'panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
         <h2>Задание {session.position + 1} из 2 — {appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
-        <p className="instruction">{task.instruction}</p>
-        <p className="hint">Используйте только учебные данные из задания.</p>
+        {running ? <p className="instruction">{task.instruction}</p> : <div className="instruction">{task.instruction.split(/(?<=\.)\s+/).map(sentence => <p key={sentence}>{sentence}</p>)}</div>}
+        <p className="hint">{running ? 'Используйте только учебные данные из задания.' : 'Прочитайте условие. Отсчёт времени начнётся после нажатия кнопки.'}</p>
         {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :
           <div ref={work} tabIndex={-1}>
             <form key={session.position} id="task-form" noValidate onSubmit={event => {event.preventDefault(); finish('submit',event.currentTarget);}}>
