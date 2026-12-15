@@ -97,7 +97,7 @@ export default function Page() {
   }
 
   return <>
-    <header className="site-header"><h1>Анкета и задания</h1></header>
+    <header className="site-header"><h1>Влияние визуальных аффордансов</h1></header>
     <main>
       {!session && <section className="panel survey-panel">
         <h2>Перед началом</h2>
