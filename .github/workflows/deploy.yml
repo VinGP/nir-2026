@@ -1,0 +1,33 @@
+name: Test and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: nir-test-production
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Deploy to k3s
+        env:
+          K3S_KUBECONFIG: ${{ secrets.K3S_KUBECONFIG }}
+        run: |
+          test -n "$K3S_KUBECONFIG" || { echo '::error::Set the K3S_KUBECONFIG repository secret'; exit 1; }
+          umask 077
+          export KUBECONFIG="$RUNNER_TEMP/nir-kubeconfig"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s\n' "$K3S_KUBECONFIG" > "$KUBECONFIG"
+          unset K3S_KUBECONFIG
+          python3 deploy.py

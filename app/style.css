@@ -1,0 +1,56 @@
+:root { font-family: "Segoe UI", Arial, sans-serif; color: #20324a; background: #f1f4f8; font-size: 16px; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #203a56; color: #fff; padding: 32px max(24px, calc((100vw - 1040px)/2)); }
+.eyebrow { color: #b9d3e7; font-size: 13px; letter-spacing: 1px; }
+h1 { font-size: clamp(26px, 4vw, 36px); margin: 10px 0; font-weight: 650; }
+header p { color: #d7e3ee; margin-bottom: 0; }
+main { max-width: 1088px; padding: 24px; margin: auto; }
+h2 { font-size: 21px; margin: 0 0 20px; }
+.panel { background: #fff; padding: 28px; border: 1px solid #d9e1eb; border-radius: 12px; margin-bottom: 20px; }
+.notice { background: #e1edf6; padding: 16px 20px; border-radius: 8px; margin: 0 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.settings { grid-template-columns: repeat(2,minmax(0,1fr)); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+label { display: block; margin: 0 0 18px; font-weight: 600; }
+input, select, textarea { display: block; margin-top: 8px; width: 100%; border: 1px solid #8293a6; background: white; border-radius: 6px; padding: 11px 12px; font: inherit; color: inherit; }
+small, .hint { font-size: 13px; color: #52647a; font-weight: 400; line-height: 1.55; }
+small { display: block; margin-top: 6px; }
+button { cursor: pointer; font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 6px; padding: 11px 16px; }
+button:disabled { cursor: default; opacity: .5; }
+.primary { background: #225c89; color: #fff; }
+.secondary { background: #edf2f7; color: #263e55; border-color: #b7c6d4; }
+.danger { background: #fff; color: #a32a36; border-color: #cc9199; }
+button:hover:not(:disabled) { filter: brightness(.96); }
+:focus-visible { outline: 3px solid #965500; outline-offset: 3px; }
+.instruction { background: #f3f6fa; border-left: 3px solid #527b9b; padding: 16px 20px; margin: 4px 0 20px; line-height: 1.65; }
+.instruction p { margin: 6px 0 0; }
+.work-heading { display: flex; justify-content: space-between; gap: 12px; }
+#timer { font-variant-numeric: tabular-nums; color: #52647a; }
+#task-form { max-width: 660px; }
+.experimental { width: 290px; height: 56px; padding: 8px 14px; border: 2px solid transparent; border-radius: 6px; background: #fff; color: #20324a; display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.experimental svg { width: 25px; height: 25px; flex: 0 0 25px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.experimental .visible-label { width: 218px; text-align: left; white-space: nowrap; }
+.with-border .experimental { border-color: #314e6a; }
+.no-label .experimental .visible-label { visibility: hidden; }
+.moderator { border-top: 1px solid #d9e1eb; margin-top: 8px; padding-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.moderator span { font-size: 14px; color: #52647a; }
+.error { color: #a0192b; line-height: 1.5; }
+.error:empty { display: none; }
+.result { padding: 18px 22px; background: #e2efe7; border: 1px solid #9cbaa8; border-radius: 8px; line-height: 1.6; }
+.toolbar { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 16px 0; }
+.toolbar label { margin: 0; flex: 1 1 280px; }
+.toolbar button { font-size: 14px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; border-bottom: 1px solid #d9e1eb; padding: 13px 10px; }
+th { background: #f3f6fa; font-weight: 600; }
+summary { cursor: pointer; font-weight: 600; }
+details p { line-height: 1.7; }
+footer { text-align: center; padding: 12px 24px 32px; font-size: 13px; color: #52647a; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+[hidden] { display: none !important; }
+.consent { display:flex; align-items:flex-start; gap:10px; font-weight:400; }
+.consent input { width:auto; margin:4px 0 0; }
+legend { font-weight:600; margin-bottom:18px; }
+@media (max-width: 650px) { main { padding: 14px; } .panel { padding: 20px; } .grid { grid-template-columns: 1fr; gap: 0; } .experimental { max-width: 100%; } }

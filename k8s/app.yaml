@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nir-test
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: nir-test}}
+  template:
+    metadata: {labels: {app: nir-test}}
+    spec:
+      automountServiceAccountToken: false
+      hostname: nir-test
+      containers:
+        - name: next
+          image: node:24-bookworm-slim
+          command: [/bin/sh, -ec]
+          # shortcut: build from the immutable source bundle on pod startup until a private image registry is wired in.
+          args: ['tar xzf /source/source.tgz -C /work; npm ci --no-audit --no-fund; npm run build; exec npm run start -- --hostname 0.0.0.0']
+          workingDir: /work
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, allowPrivilegeEscalation: false}
+          env:
+            - {name: NEXT_TELEMETRY_DISABLED, value: '1'}
+            - {name: PGHOST, value: postgres}
+            - {name: PGDATABASE, value: nir}
+            - {name: PGUSER, value: nir}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: postgres, key: password}}
+          ports: [{containerPort: 3000}]
+          startupProbe:
+            httpGet: {path: /api/study, port: 3000}
+            periodSeconds: 5
+            failureThreshold: 72
+          readinessProbe:
+            httpGet: {path: /api/study, port: 3000}
+            periodSeconds: 5
+          resources:
+            requests: {memory: 384Mi, cpu: 100m}
+            limits: {memory: 1280Mi}
+          volumeMounts:
+            - {name: source, mountPath: /source, readOnly: true}
+            - {name: work, mountPath: /work}
+      securityContext: {fsGroup: 1000}
+      volumes:
+        - name: source
+          configMap: {name: SOURCE_CONFIG_MAP}
+        - name: work
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nir-test}
+spec:
+  selector: {app: nir-test}
+  ports: [{port: 80, targetPort: 3000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nir-test
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+    traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: nir-test.vingp.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: nir-test, port: {number: 80}}}
