@@ -16,6 +16,12 @@ export function assign(counts) {
   return candidates[randomInt(candidates.length)];
 }
 
+export function scenarioAt(first, position) {
+  if (position === 0) return first;
+  if (position === 1) return first === 'appointment' ? 'request' : 'appointment';
+  return null;
+}
+
 export function score(input, expected) {
   const {reason, duration, errors, answers} = input;
   if (!['submit', 'skip'].includes(reason) || !Number.isInteger(duration) || duration < 0 || duration > 86400000 || !Number.isInteger(errors) || errors < 0 || errors > 10000) throw new Error('invalid attempt');

@@ -1,11 +1,10 @@
 import { createHash, randomInt } from 'node:crypto';
 import { Pool } from 'pg';
-import { assign, detectDevice, score } from '../../../study.mjs';
+import { assign, detectDevice, scenarioAt, score } from '../../../study.mjs';
 import tasks from '../../../tasks.json';
 
 const pool = new Pool({host:process.env.PGHOST, max:5, connectionTimeoutMillis:4000, statement_timeout:5000});
-const order = first => [first, first === 'appointment' ? 'request' : 'appointment'];
-const view = (row, position) => ({variant:row.variant, first:row.first, taskSet:row.task_set, position});
+const view = (row, position) => ({variant:row.variant, first:row.first, taskSet:row.task_set, position, scenario:scenarioAt(row.first, position)});
 
 export async function GET() {
   try {
@@ -46,7 +45,7 @@ export async function POST(request) {
     if (input.action === 'save') {
       if (![0,1].includes(input.position) || input.position > n) { await client.query('ROLLBACK'); return new Response(null, {status:409}); }
       if (input.position === n) {
-        const scenario = order(row.first)[n];
+        const scenario = scenarioAt(row.first, n);
         let result;
         try { result = score(input, tasks[scenario][row.task_set].expected); }
         catch { await client.query('ROLLBACK'); return new Response(null, {status:400}); }

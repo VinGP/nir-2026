@@ -10,7 +10,6 @@ const options = {
   time:tasks.appointment.map(t => t.expected.time),
   category:tasks.request.map(t => t.expected.category),
 };
-const opposite = s => s === 'appointment' ? 'request' : 'appointment';
 
 function Icon({kind}) {
   return <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -86,7 +85,7 @@ export default function Page() {
     submit({action:'save', position:session.position, reason, answers, errors:errors.current, duration:Math.round(performance.now()-start.current)});
   }
 
-  const scenario = session?.position === 0 ? session.first : session ? opposite(session.first) : null;
+  const scenario = session?.scenario;
   const task = scenario && tasks[scenario][session.taskSet];
   const appointment = scenario === 'appointment';
   const hiddenField = appointment ? 'date' : 'category';
@@ -117,7 +116,7 @@ export default function Page() {
         </form>
       </section>}
       {session && session.position < 2 && <section className={'panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
-        <h2>Задание {session.position + 1} из 2</h2>
+        <h2>Задание {session.position + 1} из 2 — {appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
         <p className="instruction">{task.instruction}</p>
         <p className="hint">Используйте только учебные данные из задания.</p>
         {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :

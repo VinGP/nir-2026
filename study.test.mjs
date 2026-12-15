@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assign, detectDevice, score } from './study.mjs';
+import { assign, detectDevice, scenarioAt, score } from './study.mjs';
+
+test('each participant receives exactly one of each scenario in either order', () => {
+  assert.deepEqual([0, 1, 2].map(position => scenarioAt('appointment', position)), ['appointment', 'request', null]);
+  assert.deepEqual([0, 1, 2].map(position => scenarioAt('request', position)), ['request', 'appointment', null]);
+});
 
 test('device detection handles phones, tablets, computers and absent information', () => {
   assert.equal(detectDevice('Mozilla/5.0 (Linux; Android 14) Mobile'), 'phone');
