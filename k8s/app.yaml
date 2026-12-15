@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: nir-test
 spec:
-  replicas: 1
+  replicas: 2
   strategy: {type: Recreate}
   selector: {matchLabels: {app: nir-test}}
   template:
@@ -66,6 +66,18 @@ spec:
   ingressClassName: traefik
   rules:
     - host: nir-test.vingp.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: nir-test, port: {number: 80}}}
+    - host: nir.vingp.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: nir-test, port: {number: 80}}}
+    - host: nir.rsreu-schedule.ru
       http:
         paths:
           - path: /
