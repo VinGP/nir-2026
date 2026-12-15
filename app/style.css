@@ -54,3 +54,25 @@ footer { text-align: center; padding: 12px 24px 32px; font-size: 13px; color: #5
 .consent input { width:auto; margin:4px 0 0; }
 legend { font-weight:600; margin-bottom:18px; }
 @media (max-width: 650px) { main { padding: 14px; } .panel { padding: 20px; } .grid { grid-template-columns: 1fr; gap: 0; } .experimental { max-width: 100%; } }
+
+.site-header {
+  background: #fff;
+  color: #203a56;
+  border-bottom: 1px solid #d9e1eb;
+  padding: 16px max(20px, calc((100vw - 720px) / 2));
+}
+.site-header h1 { margin: 0; font-size: clamp(18px, 3vw, 23px); }
+.survey-panel, .task-panel { max-width: 720px; margin-inline: auto; }
+.survey-panel h2, .task-title { font-size: clamp(23px, 4vw, 30px); margin-bottom: 10px; }
+.survey-panel > p { max-width: 64ch; line-height: 1.55; }
+.survey-panel form { margin-top: 22px; }
+.survey-panel .grid { column-gap: 16px; row-gap: 0; }
+.survey-panel .grid > label:last-child { grid-column: 1 / -1; }
+.survey-panel .consent { background: #f3f6fa; border-radius: 8px; padding: 12px 14px; }
+.task-progress { margin: 0 0 6px; color: #405a72; font-size: 14px; font-weight: 600; }
+.task-panel .instruction { margin-top: 14px; border-radius: 0 8px 8px 0; }
+.task-panel .instruction p:first-child { margin-top: 0; }
+
+@media (max-width: 450px) {
+  .survey-panel .primary, .task-panel > .primary { width: 100%; }
+}

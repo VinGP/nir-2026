@@ -97,9 +97,9 @@ export default function Page() {
   }
 
   return <>
-    <header><h1>Исследование веб-форм</h1></header>
+    <header className="site-header"><h1>Исследование веб-форм</h1></header>
     <main>
-      {!session && <section className="panel">
+      {!session && <section className="panel survey-panel">
         <h2>Перед началом</h2>
         <p>Заполните короткую анкету. Затем вы один раз запишетесь на приём и один раз подадите электронную заявку. Для обеих форм понадобятся только учебные данные из задания.</p>
         <p className="hint">Для исследования мы сохраним ответы анкеты, тип устройства, время, число ошибок и итог каждой попытки. Участие добровольное.</p>
@@ -116,8 +116,9 @@ export default function Page() {
           {!ready && error && <button type="button" className="secondary" onClick={restore}>Повторить подключение</button>}
         </form>
       </section>}
-      {session && session.position < 2 && <section className={'panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
-        <h2>Задание {session.position + 1} из 2 — {appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
+      {session && session.position < 2 && <section className={'panel task-panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
+        <p className="task-progress">Задание {session.position + 1} из 2</p>
+        <h2 className="task-title">{appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
         {running ? <p className="instruction">{task.instruction}</p> : <div className="instruction">{task.instruction.split(/(?<=\.)\s+/).map(sentence => <p key={sentence}>{sentence}</p>)}</div>}
         <p className="hint">{running ? 'Используйте только учебные данные из задания.' : 'Прочитайте условие. Отсчёт времени начнётся после нажатия кнопки.'}</p>
         {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :
