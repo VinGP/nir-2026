@@ -117,7 +117,7 @@ export default function Page() {
       </section>}
       {session && session.position < 2 && <section className={'panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
         <h2>Задание {session.position + 1} из 2</h2>
-        <p className="instruction">{task.instruction}<br/>В поле «Учебное имя» введите: <strong>{task.expected.name}</strong>.</p>
+        <p className="instruction">{task.instruction}</p>
         <p className="hint">Используйте только учебные данные из задания.</p>
         {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :
           <div ref={work} tabIndex={-1}>
