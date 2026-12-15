@@ -70,6 +70,9 @@ legend { font-weight:600; margin-bottom:18px; }
 .survey-panel .grid > label:last-child { grid-column: 1 / -1; }
 .survey-panel .consent { background: #f3f6fa; border-radius: 8px; padding: 12px 14px; }
 .task-progress { margin: 0 0 6px; color: #405a72; font-size: 14px; font-weight: 600; }
+.task-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid #d9e1eb; }
+.task-heading .task-title { margin-bottom: 0; }
+.skip-task { background: #f3f6fa; color: #52647a; border: 1px solid #c8d2de; font-size: 13px; font-weight: 400; flex-shrink: 0; }
 .task-panel .instruction { margin-top: 14px; border-radius: 0 8px 8px 0; }
 .task-panel .instruction p:first-child { margin-top: 0; }
 

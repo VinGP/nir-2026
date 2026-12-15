@@ -116,8 +116,15 @@ export default function Page() {
         </form>
       </section>}
       {session && session.position < 2 && <section className={'panel task-panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>
-        <p className="task-progress">Задание {session.position + 1} из 2</p>
-        <h2 className="task-title">{appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
+        <div className="task-heading">
+          <div>
+            <p className="task-progress">Задание {session.position + 1} из 2</p>
+            <h2 className="task-title">{appointment ? 'Запись на приём' : 'Электронная заявка'}</h2>
+          </div>
+          {running && !pending.current && <button type="button" className="skip-task" disabled={busy} onClick={() => {
+            if (window.confirm('Вы точно хотите пропустить это задание?')) finish('skip');
+          }}>Пропустить задание</button>}
+        </div>
         {running ? <p className="instruction">{task.instruction}</p> : <div className="instruction">{task.instruction.split(/(?<=\.)\s+/).map(sentence => <p key={sentence}>{sentence}</p>)}</div>}
         <p className="hint">{running ? 'Используйте только учебные данные из задания.' : 'Прочитайте условие. Отсчёт времени начнётся после нажатия кнопки.'}</p>
         {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :
@@ -134,7 +141,7 @@ export default function Page() {
                 <button className="experimental" aria-label={finalLabel}><Icon kind="confirm"/><span className="visible-label">{finalLabel}</span></button>
               </fieldset>
             </form>
-            {pending.current ? <button className="secondary" disabled={busy} onClick={() => submit(pending.current)}>{busy ? 'Сохраняем…' : 'Повторить сохранение'}</button> : <button className="secondary" onClick={() => finish('skip')}>Пропустить задание</button>}
+            {pending.current && <button className="secondary" disabled={busy} onClick={() => submit(pending.current)}>{busy ? 'Сохраняем…' : 'Повторить сохранение'}</button>}
           </div>}
       </section>}
       {session?.position === 2 && <section className="panel"><h2>Спасибо за участие</h2><p>Обе попытки сохранены. Страницу можно закрыть.</p></section>}
