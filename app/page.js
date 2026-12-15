@@ -100,19 +100,20 @@ export default function Page() {
   return <>
     <header><h1>Исследование веб-форм</h1></header>
     <main>
-      {!ready && <section className="panel"><p>Подключаемся к исследованию.</p>{error && <button className="secondary" onClick={restore}>Повторить</button>}</section>}
-      {ready && !session && <section className="panel">
+      {!session && <section className="panel">
         <h2>Перед началом</h2>
-        <p>Вам предстоит выполнить два учебных задания. Мы сохраним ответы анкеты, длительность, число ошибок и итог каждой попытки для студенческого исследования. Участие добровольное.</p>
+        <p>Вам предстоит выполнить два учебных задания. Для студенческого исследования мы сохраним ответы анкеты, тип устройства, длительность, число ошибок и итог каждой попытки. Участие добровольное.</p>
         <form onSubmit={join}>
+          <fieldset disabled={!ready || busy}>
           <div className="grid">
             <label>Возраст<select name="age" required defaultValue=""><option value="">Выберите диапазон</option>{['18–24','25–39','40–59','60+'].map(x => <option key={x}>{x}</option>)}</select></label>
             <label>Пол (необязательно)<select name="sex"><option value="">Не указывать</option><option value="female">Женский</option><option value="male">Мужской</option><option value="other">Другой</option></select></label>
             <label>Как часто вы заполняете веб-формы?<select name="experience" required defaultValue=""><option value="">Выберите ответ</option><option value="rarely">Редко или никогда</option><option value="sometimes">Иногда</option><option value="often">Часто</option></select></label>
-            <label>Устройство<select name="device" required defaultValue=""><option value="">Выберите устройство</option><option value="phone">Телефон</option><option value="computer">Компьютер</option><option value="tablet">Планшет</option></select></label>
           </div>
           <label className="consent"><input type="checkbox" name="consent" required/> Мне 18 лет или больше. Я согласен участвовать и сохранить указанные данные для исследования.</label>
-          <button className="primary" disabled={busy}>Перейти к заданиям</button>
+          <button className="primary">{ready ? 'Перейти к заданиям' : 'Подключаемся…'}</button>
+          </fieldset>
+          {!ready && error && <button type="button" className="secondary" onClick={restore}>Повторить подключение</button>}
         </form>
       </section>}
       {session && session.position < 2 && <section className={'panel ' + ('BD'.includes(session.variant) ? 'with-border ' : '') + ('AB'.includes(session.variant) ? 'no-label' : '')}>

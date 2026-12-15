@@ -1,5 +1,13 @@
 import { randomInt } from 'node:crypto';
 
+export function detectDevice(agent, mobileHint = '') {
+  if (/ipad|tablet|kindle|silk/i.test(agent)) return 'tablet';
+  if (mobileHint === '?1' || /iphone|ipod|mobile/i.test(agent)) return 'phone';
+  if (/android/i.test(agent)) return 'tablet';
+  if (/windows|macintosh|linux|cros/i.test(agent)) return 'computer';
+  return 'unknown';
+}
+
 export function assign(counts) {
   const groups = [...'ABCD'].flatMap(variant => ['appointment', 'request'].map(first => ({variant, first})));
   const count = g => counts.get(`${g.variant}:${g.first}`) ?? 0;

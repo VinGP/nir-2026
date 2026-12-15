@@ -1,6 +1,6 @@
 import { createHash, randomInt } from 'node:crypto';
 import { Pool } from 'pg';
-import { assign, score } from '../../../study.mjs';
+import { assign, detectDevice, score } from '../../../study.mjs';
 import tasks from '../../../tasks.json';
 
 const pool = new Pool({host:process.env.PGHOST, max:5, connectionTimeoutMillis:4000, statement_timeout:5000});
@@ -25,7 +25,7 @@ export async function POST(request) {
     if (!input || typeof input.token !== 'string' || !/^[0-9a-f-]{36}$/.test(input.token) || !['join','resume','save'].includes(input.action)) throw new Error();
   } catch { return new Response(null, {status:400}); }
 
-  if (input.action === 'join' && (input.consent !== true || !['18–24','25–39','40–59','60+'].includes(input.age) || !['','female','male','other'].includes(input.sex) || !['rarely','sometimes','often'].includes(input.experience) || !['phone','computer','tablet'].includes(input.device))) return new Response(null, {status:400});
+  if (input.action === 'join' && (input.consent !== true || !['18–24','25–39','40–59','60+'].includes(input.age) || !['','female','male','other'].includes(input.sex) || !['rarely','sometimes','often'].includes(input.experience))) return new Response(null, {status:400});
   const key = createHash('sha256').update(input.token).digest('hex');
   let client;
   try {
@@ -36,8 +36,9 @@ export async function POST(request) {
     if (!row && input.action === 'join') {
       const {rows} = await client.query('SELECT variant, first, count(*)::int AS n FROM participants GROUP BY variant, first');
       const {variant, first} = assign(new Map(rows.map(r => [`${r.variant}:${r.first}`, r.n])));
+      const device = detectDevice(request.headers.get('user-agent') ?? '', request.headers.get('sec-ch-ua-mobile') ?? '');
       ({rows:[row]} = await client.query(`INSERT INTO participants (token_hash, variant, first, task_set, age, sex, experience, device)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`, [key,variant,first,randomInt(4),input.age,input.sex,input.experience,input.device]));
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`, [key,variant,first,randomInt(4),input.age,input.sex,input.experience,device]));
     }
     if (!row) { await client.query('ROLLBACK'); return new Response(null, {status:404}); }
     const {rows:[{n}]} = await client.query('SELECT count(*)::int AS n FROM attempts WHERE participant_id=$1', [row.id]);
