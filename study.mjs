@@ -22,11 +22,22 @@ export function scenarioAt(first, position) {
   return null;
 }
 
+function normalize(key, value) {
+  const text = value.trim().replace(/\s+/gu, ' ').toLowerCase();
+  return key === 'message' ? text.replace(/[.!?…]+$/u, '').trimEnd() : text;
+}
+
 export function score(input, expected) {
-  const {reason, duration, errors, answers} = input;
-  if (!['submit', 'skip'].includes(reason) || !Number.isInteger(duration) || duration < 0 || duration > 86400000 || !Number.isInteger(errors) || errors < 0 || errors > 10000) throw new Error('invalid attempt');
-  if (reason === 'skip') return {outcome:'skipped', duration, errors};
+  const {reason, duration, interactionErrors, answers} = input;
+  if (!['submit', 'skip'].includes(reason) ||
+      !Number.isInteger(duration) || duration < 0 || duration > 86400000 ||
+      !Number.isInteger(interactionErrors) || interactionErrors < 0 || interactionErrors > 10000) {
+    throw new Error('invalid attempt');
+  }
+  if (reason === 'skip') return {outcome:'skipped', duration, interactionErrors, inputErrors:null};
   if (!answers || !Object.keys(expected).every(key => typeof answers[key] === 'string' && answers[key].length <= 250)) throw new Error('invalid answers');
-  const success = Object.entries(expected).every(([key, value]) => answers[key].trim() === value);
-  return {outcome:success ? 'success' : 'incorrect', duration, errors:errors + Number(!success)};
+  const inputErrors = Object.entries(expected).filter(([key, value]) =>
+    normalize(key, answers[key]) !== normalize(key, value)
+  ).length;
+  return {outcome:inputErrors === 0 ? 'success' : 'incorrect', duration, interactionErrors, inputErrors};
 }

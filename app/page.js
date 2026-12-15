@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import tasks from '../tasks.json';
+import legacyTasks from '../tasks-v1.json';
 
 const labels = {service:'Услуга', date:'Дата', time:'Время', category:'Категория', name:'Имя и Фамилия', email:'Почта', message:'Текст обращения'};
 const options = {
@@ -30,6 +31,7 @@ export default function Page() {
   const errors = useRef(0);
   const pending = useRef(null);
   const work = useRef(null);
+  const starting = useRef(false);
 
   async function call(payload) {
     const response = await fetch('/api/study', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload, token:token.current})});
@@ -75,6 +77,22 @@ export default function Page() {
     finally { setBusy(false); }
   }
 
+  async function begin() {
+    if (starting.current || busy) return;
+    starting.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await call({action:'start', position:session.position});
+      errors.current = 0;
+      setExpanded(false);
+      setFormError('');
+      start.current = performance.now();
+      setRunning(true);
+    } catch (e) { setError(e.message); }
+    finally { starting.current = false; setBusy(false); }
+  }
+
   function finish(reason, form) {
     const answers = form ? Object.fromEntries(new FormData(form)) : {};
     if (reason === 'submit' && Object.keys(task.expected).some(key => !answers[key]?.trim())) {
@@ -82,11 +100,12 @@ export default function Page() {
       setFormError('Заполните все поля задания.');
       return;
     }
-    submit({action:'save', position:session.position, reason, answers, errors:errors.current, duration:Math.round(performance.now()-start.current)});
+    submit({action:'save', position:session.position, reason, answers, interactionErrors:errors.current, duration:Math.round(performance.now()-start.current)});
   }
 
   const scenario = session?.scenario;
-  const task = scenario && tasks[scenario][session.taskSet];
+  const taskSet = session?.protocolVersion === 1 ? legacyTasks : tasks;
+  const task = scenario && taskSet[scenario][session.taskSet];
   const appointment = scenario === 'appointment';
   const hiddenField = appointment ? 'date' : 'category';
   const finalLabel = appointment ? 'Подтвердить запись' : 'Отправить заявку';
@@ -127,7 +146,7 @@ export default function Page() {
         </div>
         {running ? <p className="instruction">{task.instruction}</p> : <div className="instruction">{task.instruction.split(/(?<=\.)\s+/).map(sentence => <p key={sentence}>{sentence}</p>)}</div>}
         <p className="hint">{running ? 'Используйте только учебные данные из задания.' : 'Прочитайте условие. Отсчёт времени начнётся после нажатия кнопки.'}</p>
-        {!running ? <button className="primary" onClick={() => { errors.current=0; setExpanded(false); setFormError(''); setRunning(true); start.current=performance.now(); }}>Начать задание</button> :
+        {!running ? <button className="primary" disabled={busy} onClick={begin}>{busy ? 'Открываем задание…' : 'Начать задание'}</button> :
           <div ref={work} tabIndex={-1}>
             <form key={session.position} id="task-form" noValidate onSubmit={event => {event.preventDefault(); finish('submit',event.currentTarget);}}>
               <fieldset disabled={busy || !!pending.current}>

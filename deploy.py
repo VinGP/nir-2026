@@ -31,7 +31,7 @@ if '--bootstrap' in sys.argv:
     apply((ROOT / 'k8s/database.yaml').read_bytes())
     kubectl('-n', 'nir-test', 'rollout', 'status', 'statefulset/postgres', '--timeout=180s')
 
-files = [ROOT / name for name in ['package.json', 'package-lock.json', 'study.mjs', 'tasks.json']]
+files = [ROOT / name for name in ['package.json', 'package-lock.json', 'study.mjs', 'tasks.json', 'tasks-v1.json']]
 files.extend(sorted(p for p in (ROOT / 'app').rglob('*') if p.is_file()))
 digest = hashlib.sha256()
 with tempfile.TemporaryDirectory() as directory:
