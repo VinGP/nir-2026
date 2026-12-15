@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import tasks from '../tasks.json';
 
-const labels = {service:'Услуга', date:'Дата', time:'Время', category:'Категория', name:'Учебное имя', email:'Учебная почта', message:'Текст обращения'};
+const labels = {service:'Услуга', date:'Дата', time:'Время', category:'Категория', name:'Имя и Фамилия', email:'Почта', message:'Текст обращения'};
 const options = {
   service:['Консультация','Выдача справки','Приём документов'],
   date:tasks.appointment.map(t => t.expected.date),
